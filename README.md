@@ -13,12 +13,16 @@ Also, for every link, we need to indicate what type of return code it has (for e
 
 ## Requirements
 
-- Java11
+- Java 17
 - Gradle
 
 ## Backend
 
 It is a spring-boot application we can run with Scout24Application
+
+For safety the service refuses urls (and does not check links) that resolve to loopback, private
+or link-local addresses. To analyse pages on your own machine or network, start it with
+`--urlcheck.allow-private-addresses=true`.
 
 ## Front-End
 

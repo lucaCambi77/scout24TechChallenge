@@ -5,9 +5,8 @@ plugins {
 }
 
 apply plugin: 'java'
+apply plugin: 'jacoco'
 apply plugin: 'io.freefair.lombok'
-
-gradle.startParameter.continueOnFailure = true
 
 group = 'it.cambi'
 
@@ -27,24 +26,21 @@ gradle.projectsEvaluated {
     }
 }
 
-sourceCompatibility = '1.11'
-targetCompatibility = '1.11'
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-devtools'
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
     implementation 'org.springframework.boot:spring-boot-starter-web'
 
     implementation group: 'commons-validator', name: 'commons-validator', version: '1.7'
 
     implementation 'org.jsoup:jsoup:1.15.3'
 
-    testImplementation(
-            'junit:junit:4.13.1',
-            'org.codehaus.groovy:groovy-all:3.0.7',
-            'org.spockframework:spock-core:2.1-groovy-3.0',
-            'org.spockframework:spock-spring:2.1-groovy-3.0',
-            'org.springframework.boot:spring-boot-starter-test'
-    )
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 
 test {
@@ -57,5 +53,32 @@ test {
         showCauses true
         showStackTraces true
     }
+
+    finalizedBy jacocoTestReport
 }
 
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+jacocoTestCoverageVerification {
+    dependsOn test
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                minimum = 0.90
+            }
+            limit {
+                counter = 'BRANCH'
+                minimum = 0.90
+            }
+        }
+    }
+}
+
+check.dependsOn jacocoTestCoverageVerification

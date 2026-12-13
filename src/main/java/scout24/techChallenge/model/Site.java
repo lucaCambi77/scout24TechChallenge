@@ -1,21 +1,13 @@
-/**
- *
- */
 package scout24.techChallenge.model;
-
-import lombok.Data;
 
 import java.util.HashMap;
 import java.util.Map;
+import lombok.Data;
 
-/**
- * @author luca
- */
+/** Information about an analysed page, returned by POST /urlContent. */
 @Data
 public class Site {
     private String version;
-    private String head;
-    private String body;
     private String title;
     private Map<String, Integer> headingTags = new HashMap<>();
     private boolean hasLoginForm = false;
