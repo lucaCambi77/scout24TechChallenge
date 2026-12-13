@@ -1,10 +1,7 @@
 import Site from "./Site";
 
-export default class SiteResponse {
-    constructor(
-        public developerMessage: string,
-        public entity: Site,
-        public errorMessage: [],
-    ) {
-    }
+export default interface SiteResponse {
+    success: boolean,
+    entity?: Site,
+    errorMessage?: string[]
 }
