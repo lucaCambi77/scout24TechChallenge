@@ -26,7 +26,10 @@ or link-local addresses. To analyse pages on your own machine or network, start 
 
 ## Front-End
 
-Angular application we can run in /web folder:
+Angular application in the `web` folder, built with `@angular/build` (esbuild, Vite dev server)
+and tested with Vitest. Needs Node.js 22.22 or later.
 
-- ng serve
- 
+- `npm install`
+- `npm start`: dev server on http://localhost:4200
+- `npm test`: unit tests
+- `npm run build`: production build in `web/dist`

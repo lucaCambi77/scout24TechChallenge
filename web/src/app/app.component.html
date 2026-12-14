@@ -1,80 +1,70 @@
 <div class="container">
 
-    <form #myForm="ngForm" (submit)="submit(myForm)" novalidate>
-        <div class="form-group">
-            <label class="form-control-label">Input Url</label>
-            <div class="input-group">
-                <input type="text" class="form-control" ngModel name="url"/>
-                <span class="input-group-btn">
-				<button type="submit" class="btn btn-default" [disabled]="loading">Submit</button>
-			</span>
-            </div>
+    <form #myForm="ngForm" (ngSubmit)="submit(myForm)" novalidate class="mb-3">
+        <label for="url" class="form-label">Input Url</label>
+        <div class="input-group">
+            <input id="url" type="text" class="form-control" ngModel name="url" placeholder="https://example.com"/>
+            <button type="submit" class="btn btn-primary" [disabled]="loading()">Submit</button>
         </div>
     </form>
 
-    <p *ngIf="loading">Analysing page, this can take a while for pages with many links...</p>
+    @if (loading()) {
+        <p class="loading">Analysing page, this can take a while for pages with many links...</p>
+    }
 
-    <div *ngIf="errors.length" class="alert alert-danger" role="alert">
-        <div *ngFor="let error of errors">{{error}}</div>
+    @if (errors().length) {
+        <div class="alert alert-danger" role="alert">
+            @for (error of errors(); track $index) {
+                <div>{{ error }}</div>
+            }
+        </div>
+    }
+
+    <div class="table-responsive mb-4">
+        <table id="urlContentTable" class="table table-striped table-hover table-sm table-bordered">
+            <thead>
+            <tr>
+                <th>Html Version</th>
+                <th>Title</th>
+                <th>Headings</th>
+                <th>Int. Links</th>
+                <th>Ext. Links</th>
+                <th>Login Form</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>{{ site().version }}</td>
+                <td>{{ site().title }}</td>
+                <td>
+                    @for (heading of site().headingTags | keyvalue; track heading.key) {
+                        <span class="heading me-2">{{ heading.key }}: {{ heading.value }}</span>
+                    }
+                </td>
+                <td>{{ site().internalLinks }}</td>
+                <td>{{ site().externalLinks }}</td>
+                <td>{{ site().hasLoginForm }}</td>
+            </tr>
+            </tbody>
+        </table>
     </div>
 
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <div class="table-responsive">
-                <table id="urlContentTable"
-                       class="table table-striped table-hover table-condensed table-bordered">
-                    <thead>
+    <div class="table-responsive">
+        <table id="hyperLinksTable" class="table table-striped table-hover table-sm table-bordered">
+            <thead>
+            <tr>
+                <th>Link</th>
+                <th>Return Http Code</th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (link of site().hyperLinksMap | keyvalue; track link.key) {
                     <tr>
-                        <th class="tableCentered">Html Version</th>
-                        <th class="tableCentered">Title</th>
-                        <th class="tableCentered">Headings</th>
-                        <th class="tableCentered">Int. Links</th>
-                        <th class="tableCentered">Ext. Links</th>
-                        <th class="tableCentered">Login Form</th>
+                        <td>{{ link.key }}</td>
+                        <td>{{ link.value }}</td>
                     </tr>
-                    </thead>
-
-                    <tbody>
-                    <tr>
-                        <td>{{site.version}}</td>
-
-                        <td>{{site.title}}</td>
-
-                        <td>{{JSON.stringify(site.headingTags)}}</td>
-
-                        <td>{{site.internalLinks}}</td>
-
-                        <td>{{site.externalLinks}}</td>
-
-                        <td>{{site.hasLoginForm}}</td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="panel panel-default">
-        <div class="panel-body">
-            <div class="table-responsive">
-                <table id="hyperLinksTable"
-                       class="table table-striped table-hover table-condensed table-bordered">
-                    <thead>
-                    <tr>
-                        <th class="tableCentered">Link</th>
-                        <th class="tableCentered">Return Http Code</th>
-                    </tr>
-                    </thead>
-
-                    <tbody>
-                    <tr *ngFor="let hyperLinksMap of site.hyperLinksMap | keyvalue">
-                        <td>{{hyperLinksMap.key}}</td>
-                        <td>{{hyperLinksMap.value}}</td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                }
+            </tbody>
+        </table>
     </div>
 </div>

@@ -1,59 +1,47 @@
-import {Component} from '@angular/core';
-import {HttpClient, HttpErrorResponse, HttpHeaders} from '@angular/common/http';
+import {Component, inject, signal} from '@angular/core';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
+import {KeyValuePipe} from '@angular/common';
+import {FormsModule, NgForm} from '@angular/forms';
+import {Observable} from 'rxjs';
 import Site from '../model/Site';
-import {Observable} from "rxjs";
-import {Url} from "../model/Url";
-import {FormsModule, NgForm} from "@angular/forms";
-import SiteResponse from "../model/SiteResponse";
-import {KeyValuePipe, NgForOf, NgIf} from "@angular/common";
+import SiteResponse from '../model/SiteResponse';
+import {Url} from '../model/Url';
+
+export const API_URL = 'http://localhost:8080/urlContent';
 
 @Component({
     selector: 'app-root',
     templateUrl: './app.component.html',
-    styleUrls: ['./app.component.css'],
-    imports: [
-        FormsModule,
-        KeyValuePipe,
-        NgForOf,
-        NgIf
-    ],
-    standalone: true
+    styleUrl: './app.component.css',
+    imports: [FormsModule, KeyValuePipe]
 })
 export class AppComponent {
 
-    constructor(
-        private http: HttpClient) {
-    }
+    private readonly http = inject(HttpClient);
 
-    httpOptions = {
-        headers: new HttpHeaders({'Content-Type': 'application/json'})
-    };
-
-    site: Site = {}
-    errors: string[] = []
-    loading = false
+    readonly site = signal<Site>({});
+    readonly errors = signal<string[]>([]);
+    readonly loading = signal(false);
 
     submit(form: NgForm) {
-        this.site = {}
-        this.errors = []
-        this.loading = true
+        this.site.set({});
+        this.errors.set([]);
+        this.loading.set(true);
         this.getSiteInfo({url: form.value.url})
             .subscribe({
                 next: response => {
-                    this.site = response.entity ?? {}
-                    this.loading = false
+                    this.site.set(response.entity ?? {});
+                    this.loading.set(false);
                 },
                 error: (err: HttpErrorResponse) => {
-                    const body = err.error as SiteResponse | null
-                    this.errors = body?.errorMessage?.length ? body.errorMessage : [err.message]
-                    this.loading = false
+                    const body = err.error as SiteResponse | null;
+                    this.errors.set(body?.errorMessage?.length ? body.errorMessage : [err.message]);
+                    this.loading.set(false);
                 }
             });
     }
 
     getSiteInfo(url: Url): Observable<SiteResponse> {
-        return this.http.post<SiteResponse>('http://localhost:8080/urlContent', url, this.httpOptions)
+        return this.http.post<SiteResponse>(API_URL, url);
     }
-
-    protected readonly JSON = JSON;
 }
